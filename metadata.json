@@ -1,0 +1,6 @@
+{
+  "name": "ZK VYRON TRADER",
+  "description": "Plataforma institucional de análise quantitativa multimercado, inteligência artificial Gemini, simulação paper trading, controle de risco e execução semiautomática.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

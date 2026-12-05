@@ -1,0 +1,413 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Perfil autenticado do operador ou administrador no ZK VYRON TRADER",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["trader", "analyst", "admin"] },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Preferências de idioma, fuso horário e visualização do terminal",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "language": { "type": "string", "enum": ["pt-BR", "en-US"] },
+        "defaultTimeframe": { "type": "string", "enum": ["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w"] },
+        "defaultMarket": { "type": "string", "enum": ["CRYPTO", "FOREX", "STOCKS", "ETFS", "INDICES", "FUTURES"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "language", "defaultTimeframe", "updatedAt"]
+    },
+    "Watchlist": {
+      "title": "Watchlist",
+      "description": "Lista de ativos monitorados pelo operador",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "symbols": { "type": "array", "description": "Ativos monitorados (máx 30)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "symbols", "createdAt", "updatedAt"]
+    },
+    "MarketAsset": {
+      "title": "MarketAsset",
+      "description": "Catálogo institucional de ativos financeiros suportados",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "market": { "type": "string", "enum": ["CRYPTO", "FOREX", "STOCKS", "ETFS", "INDICES", "FUTURES"] },
+        "provider": { "type": "string", "enum": ["BINANCE", "MT5", "IBKR"] },
+        "baseAsset": { "type": "string", "maxLength": 20 },
+        "quoteAsset": { "type": "string", "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "market", "provider", "active", "updatedAt"]
+    },
+    "MarketDataSource": {
+      "title": "MarketDataSource",
+      "description": "Estado operacional e origem de provedores de dados de mercado",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["BINANCE", "MT5", "IBKR"] },
+        "mode": { "type": "string", "enum": ["REAL_LIVE", "REAL_HISTORICAL", "SANDBOX", "UNAVAILABLE"] },
+        "endpoint": { "type": "string", "maxLength": 256 },
+        "healthy": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "mode", "healthy", "updatedAt"]
+    },
+    "TradingSignal": {
+      "title": "TradingSignal",
+      "description": "Sinal quantitativo LONG, SHORT ou WAIT registrado para acompanhamento",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "market": { "type": "string", "maxLength": 24 },
+        "timeframe": { "type": "string", "maxLength": 10 },
+        "direction": { "type": "string", "enum": ["LONG", "SHORT", "WAIT"] },
+        "referencePrice": { "type": "number" },
+        "estimatedEntry": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "riskReward": { "type": "number" },
+        "expectancy": { "type": "number" },
+        "qualityScore": { "type": "number" },
+        "modelName": { "type": "string", "maxLength": 80 },
+        "rationale": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXECUTED", "INVALIDATED", "EXPIRED"] },
+        "dataSource": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbol", "direction", "referencePrice", "status", "createdAt", "updatedAt"]
+    },
+    "Strategy": {
+      "title": "Strategy",
+      "description": "Definição de estratégia quantitativa no Strategy Lab",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "maxLength": 48 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "type", "active", "createdAt", "updatedAt"]
+    },
+    "StrategyVersion": {
+      "title": "StrategyVersion",
+      "description": "Versão parametrizada imutável de uma estratégia",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "strategyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "string", "maxLength": 24 },
+        "paramsSummary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "strategyId", "version", "createdAt"]
+    },
+    "BacktestRun": {
+      "title": "BacktestRun",
+      "description": "Execução cronológica de backtest com métricas OOS e walk-forward",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "timeframe": { "type": "string", "maxLength": 10 },
+        "strategyType": { "type": "string", "maxLength": 48 },
+        "netProfit": { "type": "number" },
+        "winRate": { "type": "number" },
+        "profitFactor": { "type": "number" },
+        "sharpeRatio": { "type": "number" },
+        "maxDrawdownPct": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "isValidated": { "type": "boolean" },
+        "dataSource": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbol", "timeframe", "strategyType", "netProfit", "totalTrades", "isValidated", "createdAt"]
+    },
+    "PaperAccount": {
+      "title": "PaperAccount",
+      "description": "Conta virtual simulada do módulo Paper Trading",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currency": { "type": "string", "enum": ["USDT", "USD", "BRL"] },
+        "initialCapital": { "type": "number" },
+        "balance": { "type": "number" },
+        "equity": { "type": "number" },
+        "simulated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "currency", "initialCapital", "balance", "equity", "simulated", "createdAt", "updatedAt"]
+    },
+    "PaperPosition": {
+      "title": "PaperPosition",
+      "description": "Posição aberta no ambiente simulado Paper Trading",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "side": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "quantity": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED"] },
+        "strategy": { "type": "string", "maxLength": 64 },
+        "signalId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountId", "symbol", "side", "quantity", "entryPrice", "stopLoss", "status", "createdAt", "updatedAt"]
+    },
+    "PaperOrder": {
+      "title": "PaperOrder",
+      "description": "Ordem simulada vinculada a uma operação Paper Trading",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "side": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "quantity": { "type": "number" },
+        "executedPrice": { "type": "number" },
+        "fees": { "type": "number" },
+        "slippageCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "FILLED", "CANCELLED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountId", "symbol", "side", "quantity", "executedPrice", "status", "createdAt", "updatedAt"]
+    },
+    "PaperTrade": {
+      "title": "PaperTrade",
+      "description": "Histórico fechado de operações simuladas no Paper Trading",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "side": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "quantity": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "exitPrice": { "type": "number" },
+        "costs": { "type": "number" },
+        "netPnl": { "type": "number" },
+        "strategy": { "type": "string", "maxLength": 64 },
+        "signalId": { "type": "string", "maxLength": 128 },
+        "closedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountId", "symbol", "side", "quantity", "entryPrice", "exitPrice", "costs", "netPnl", "closedAt"]
+    },
+    "RiskSettings": {
+      "title": "RiskSettings",
+      "description": "Configurações independentes do ZK Risk Shield",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "riskPerTradePct": { "type": "number" },
+        "maxDailyLossPct": { "type": "number" },
+        "maxWeeklyLossPct": { "type": "number" },
+        "maxDrawdownPct": { "type": "number" },
+        "maxDailyTrades": { "type": "number" },
+        "maxConsecutiveLosses": { "type": "number" },
+        "maxMarketExposurePct": { "type": "number" },
+        "maxOpenPositions": { "type": "number" },
+        "maxLeverage": { "type": "number" },
+        "killSwitchActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "riskPerTradePct", "maxDailyLossPct", "maxDrawdownPct", "killSwitchActive", "updatedAt"]
+    },
+    "RiskEvent": {
+      "title": "RiskEvent",
+      "description": "Registro imutável de bloqueios, alertas e acionamentos de Kill Switch",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["BLOCKED_ORDER", "KILL_SWITCH_ON", "KILL_SWITCH_OFF", "DRAWDOWN_LIMIT", "STALE_DATA"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventType", "reason", "createdAt"]
+    },
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "Resumo de alocação e exposição do portfólio do operador",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "environment": { "type": "string", "enum": ["PAPER", "SANDBOX"] },
+        "totalEquity": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "environment", "totalEquity", "updatedAt"]
+    },
+    "PortfolioSnapshot": {
+      "title": "PortfolioSnapshot",
+      "description": "Snapshot temporal consolidado de patrimônio (sem ticks brutos)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "equity": { "type": "number" },
+        "drawdownPct": { "type": "number" },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "portfolioId", "equity", "drawdownPct", "recordedAt"]
+    },
+    "BrokerConnection": {
+      "title": "BrokerConnection",
+      "description": "Metadados de conexão com corretora (sem chaves ou segredos)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["BINANCE", "MT5", "IBKR"] },
+        "environment": { "type": "string", "enum": ["SANDBOX", "PAPER"] },
+        "status": { "type": "string", "enum": ["CONNECTED", "DISCONNECTED", "NOT_CONFIGURED"] },
+        "label": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "provider", "environment", "status", "updatedAt"]
+    },
+    "BrokerOrder": {
+      "title": "BrokerOrder",
+      "description": "Ordem semiautomática autorizada individualmente pelo usuário",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["BINANCE", "MT5", "IBKR"] },
+        "clientOrderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "side": { "type": "string", "enum": ["LONG", "SHORT"] },
+        "quantity": { "type": "number" },
+        "stopLoss": { "type": "number" },
+        "takeProfit": { "type": "number" },
+        "authorizedByUser": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["AUTHORIZED", "EXECUTED_SANDBOX", "REJECTED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "provider", "clientOrderId", "symbol", "side", "quantity", "authorizedByUser", "status", "createdAt", "updatedAt"]
+    },
+    "ModelRegistry": {
+      "title": "ModelRegistry",
+      "description": "Registro de modelos quantitativos e de inteligência artificial ativos",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "version": { "type": "string", "maxLength": 24 },
+        "kind": { "type": "string", "enum": ["QUANT", "GEMINI_ANALYST", "ML_PYTHON_FUTURE"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "STANDBY", "DEPRECATED"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "version", "kind", "status", "updatedAt"]
+    },
+    "ModelPrediction": {
+      "title": "ModelPrediction",
+      "description": "Explicação estruturada gerada pelo ZK AI Intelligence via Gemini",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "symbol": { "type": "string", "maxLength": 32 },
+        "direction": { "type": "string", "enum": ["LONG", "SHORT", "WAIT"] },
+        "recommendation": { "type": "string", "enum": ["ANALYZE_ENTRY", "WAIT"] },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "modelName": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "symbol", "direction", "recommendation", "summary", "modelName", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Alertas operacionais e de risco do usuário",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["RISK", "SIGNAL", "SYSTEM", "EXECUTION"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Trilha de auditoria imutável de eventos críticos",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 80 },
+        "module": { "type": "string", "maxLength": 64 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "module", "details", "createdAt"]
+    },
+    "AdminSetting": {
+      "title": "AdminSetting",
+      "description": "Parâmetros globais de governança gerenciados por administradores",
+      "type": "object",
+      "properties": {
+        "realTradingAllowed": { "type": "boolean" },
+        "globalKillSwitch": { "type": "boolean" },
+        "maxGlobalLeverage": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["realTradingAllowed", "globalKillSwitch", "maxGlobalLeverage", "maintenanceMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Perfis de usuário com isolamento de PII" },
+    "/user_preferences/{prefId}": { "schema": { "$ref": "#/entities/UserPreference" }, "description": "Preferências do operador" },
+    "/watchlists/{watchlistId}": { "schema": { "$ref": "#/entities/Watchlist" }, "description": "Watchlists privadas" },
+    "/market_assets/{assetId}": { "schema": { "$ref": "#/entities/MarketAsset" }, "description": "Catálogo de ativos financeiros" },
+    "/market_data_sources/{sourceId}": { "schema": { "$ref": "#/entities/MarketDataSource" }, "description": "Provedores de dados de mercado" },
+    "/trading_signals/{signalId}": { "schema": { "$ref": "#/entities/TradingSignal" }, "description": "Histórico de sinais gerados" },
+    "/strategies/{strategyId}": { "schema": { "$ref": "#/entities/Strategy" }, "description": "Estratégias do Strategy Lab" },
+    "/strategy_versions/{versionId}": { "schema": { "$ref": "#/entities/StrategyVersion" }, "description": "Versões de estratégias" },
+    "/backtest_runs/{runId}": { "schema": { "$ref": "#/entities/BacktestRun" }, "description": "Execuções de backtesting" },
+    "/paper_accounts/{accountId}": { "schema": { "$ref": "#/entities/PaperAccount" }, "description": "Contas virtuais Paper Trading" },
+    "/paper_positions/{positionId}": { "schema": { "$ref": "#/entities/PaperPosition" }, "description": "Posições simuladas" },
+    "/paper_orders/{orderId}": { "schema": { "$ref": "#/entities/PaperOrder" }, "description": "Ordens simuladas" },
+    "/paper_trades/{tradeId}": { "schema": { "$ref": "#/entities/PaperTrade" }, "description": "Histórico de trades simulados" },
+    "/risk_settings/{riskId}": { "schema": { "$ref": "#/entities/RiskSettings" }, "description": "Regras do Risk Shield" },
+    "/risk_events/{eventId}": { "schema": { "$ref": "#/entities/RiskEvent" }, "description": "Eventos de risco e Kill Switch" },
+    "/portfolios/{portfolioId}": { "schema": { "$ref": "#/entities/Portfolio" }, "description": "Portfólios simulados" },
+    "/portfolio_snapshots/{snapshotId}": { "schema": { "$ref": "#/entities/PortfolioSnapshot" }, "description": "Snapshots consolidados de patrimônio" },
+    "/broker_connections/{connId}": { "schema": { "$ref": "#/entities/BrokerConnection" }, "description": "Estado dos conectores de corretoras" },
+    "/broker_orders/{orderId}": { "schema": { "$ref": "#/entities/BrokerOrder" }, "description": "Ordens autorizadas em corretoras" },
+    "/model_registry/{modelId}": { "schema": { "$ref": "#/entities/ModelRegistry" }, "description": "Registro de modelos" },
+    "/model_predictions/{predId}": { "schema": { "$ref": "#/entities/ModelPrediction" }, "description": "Análises estruturadas do Gemini" },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Notificações do operador" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Trilha de auditoria imutável" },
+    "/admin_settings/{settingId}": { "schema": { "$ref": "#/entities/AdminSetting" }, "description": "Configurações globais administrativas" }
+  }
+}
